@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import no.svenway.kjorelista.data.AppStore
 import no.svenway.kjorelista.data.DemoBackend
+import no.svenway.kjorelista.data.PlussStore
 import no.svenway.kjorelista.data.Preferences
 import no.svenway.kjorelista.data.SupabaseBackend
 
@@ -32,6 +33,8 @@ object AppGraph {
         val current = _store
         if (current != null && (!demo || current.backend.isDemo)) return
         val backend = if (demo) DemoBackend(manyTrips) else SupabaseBackend(context.applicationContext, scope)
-        _store = AppStore(backend, scope)
+        // Kjørelista Pluss: RevenueCat konfigureres aldri i demomodus
+        val pluss = PlussStore(context.applicationContext, isDemo = demo, scope = scope)
+        _store = AppStore(backend, pluss, scope)
     }
 }

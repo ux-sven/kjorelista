@@ -4,12 +4,17 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(AppSettings.self) private var settings
     @Environment(SessionStore.self) private var session
+    @Environment(PlussStore.self) private var pluss
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.openURL) private var openURL
 
     @State private var confirmSignOut = false
     @State private var confirmDeleteAccount = false
     @State private var deleting = false
     @State private var alert: AlertInfo?
+    @State private var showPaywall = false
+    @State private var restoring = false
+    @State private var confirmDemoDeactivate = false
 
     var body: some View {
         @Bindable var settings = settings
@@ -46,6 +51,8 @@ struct SettingsView: View {
                     .accessibilityLabel("\(name), \(email)")
                 }
                 .listRowBackground(AppColor.card)
+
+                plussSection
 
                 Section {
                     Toggle(s.routeSuggestions, isOn: $settings.routeSuggestions)
@@ -138,6 +145,133 @@ struct SettingsView: View {
             }
             .alert(item: $alert) { info in
                 Alert(title: Text(info.title), message: Text(info.message))
+            }
+            .sheet(isPresented: $showPaywall) {
+                PaywallView()
+            }
+        }
+    }
+
+    // MARK: - Kjørelista Pluss
+
+    private var plussStatus: String {
+        let s = settings.s
+        guard pluss.isPluss else { return s.plussStatusFree }
+        return switch pluss.activePlan {
+        case .monthly: s.plussStatusMonthly
+        case .annual: s.plussStatusAnnual
+        case .lifetime: s.plussStatusLifetime
+        case nil: s.plussTitle
+        }
+    }
+
+    private var plussDateText: String? {
+        guard pluss.isPluss, let date = pluss.expirationDate else { return nil }
+        let formatted = date.formatted(Date.FormatStyle(date: .long, time: .omitted).locale(settings.locale))
+        let template = pluss.willRenew ? settings.s.plussRenews : settings.s.plussExpires
+        return template.replacingOccurrences(of: "{date}", with: formatted)
+    }
+
+    @ViewBuilder private var plussSection: some View {
+        let s = settings.s
+        Section {
+            HStack(alignment: .firstTextBaseline) {
+                Text(s.plussStatus).foregroundStyle(AppColor.foreground)
+                Spacer()
+                VStack(alignment: .trailing, spacing: 2) {
+                    HStack(spacing: 6) {
+                        if pluss.isPluss {
+                            Image(systemName: "checkmark.seal.fill").foregroundStyle(AppColor.gold)
+                        }
+                        Text(plussStatus)
+                            .fontWeight(pluss.isPluss ? .semibold : .regular)
+                            .foregroundStyle(pluss.isPluss ? AppColor.foreground : AppColor.mutedForeground)
+                    }
+                    if let date = plussDateText {
+                        Text(date).font(.footnote).foregroundStyle(AppColor.mutedForeground)
+                    }
+                }
+            }
+            .accessibilityElement(children: .combine)
+
+            if !pluss.isPluss {
+                Button {
+                    Haptic.light.play()
+                    showPaywall = true
+                } label: {
+                    Label {
+                        Text(s.plussUpgrade).fontWeight(.semibold).foregroundStyle(AppColor.foreground)
+                    } icon: {
+                        Image(systemName: "sparkles").foregroundStyle(AppColor.primary)
+                    }
+                }
+            } else if pluss.activePlan != .lifetime || pluss.isDemo {
+                Button(action: manageSubscription) {
+                    Label {
+                        Text(s.plussManage).foregroundStyle(AppColor.foreground)
+                    } icon: {
+                        Image(systemName: "creditcard").foregroundStyle(AppColor.primary)
+                    }
+                }
+                // Bare i demomodus: «Administrer» lar deg slå av Pluss igjen
+                .confirmationDialog(s.plussManage, isPresented: $confirmDemoDeactivate, titleVisibility: .visible) {
+                    Button(s.plussDemoDeactivate, role: .destructive) { pluss.deactivateDemo() }
+                    Button(settings.t.trips.cancel, role: .cancel) {}
+                }
+            }
+
+            Button(action: restorePurchases) {
+                HStack {
+                    Label {
+                        Text(s.plussRestore).foregroundStyle(AppColor.foreground)
+                    } icon: {
+                        Image(systemName: "arrow.clockwise").foregroundStyle(AppColor.primary)
+                    }
+                    Spacer()
+                    if restoring { ProgressView() }
+                }
+            }
+            .disabled(restoring)
+        } header: {
+            Text(s.plussTitle)
+        } footer: {
+            Text(pluss.isPluss ? s.plussActiveFooter : s.plussFreeFooter)
+        }
+        .listRowBackground(AppColor.card)
+    }
+
+    private func manageSubscription() {
+        Haptic.light.play()
+        if pluss.isDemo {
+            confirmDemoDeactivate = true
+            return
+        }
+        Task {
+            if !(await pluss.showManageSubscriptions()),
+               let url = URL(string: "https://apps.apple.com/account/subscriptions") {
+                openURL(url)
+            }
+        }
+    }
+
+    private func restorePurchases() {
+        guard pluss.purchasesAvailable else {
+            alert = AlertInfo(title: settings.s.plussRestore, message: settings.s.plussUnavailable)
+            return
+        }
+        restoring = true
+        Task {
+            defer { restoring = false }
+            do {
+                let message = switch try await pluss.restore() {
+                case .restored: settings.s.plussRestored
+                case .nothingFound: settings.s.plussRestoreNone
+                }
+                Haptic.success.play()
+                alert = AlertInfo(title: settings.s.plussRestore, message: message)
+            } catch {
+                Haptic.error.play()
+                alert = AlertInfo(title: settings.s.errorTitle, message: error.localizedDescription)
             }
         }
     }

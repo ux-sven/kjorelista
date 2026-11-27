@@ -172,4 +172,44 @@
     <string name="settings_route_suggestions_footer">Viser strekninger du har kjørt før mens du skriver.</string>
     <string name="settings_autofill_km">Fyll inn kilometer automatisk</string>
     <string name="settings_autofill_km_footer">Når du velger et forslag, fylles kilometer inn fra forrige tur på samme strekning.</string>
+
+    <!-- Kjørelista Pluss -->
+    <string name="pluss_title">Kjørelista Pluss</string>
+    <string name="pluss_subtitle">Eksporter kjøreboken, klar til å sende.</string>
+    <string name="pluss_benefit_pdf">PDF-rapport til arbeidsgiveren</string>
+    <string name="pluss_benefit_csv">CSV-fil for Excel og andre regneark</string>
+    <string name="pluss_benefit_support">Støtt videre utvikling av Kjørelista</string>
+    <string name="pluss_plan_monthly">Månedlig</string>
+    <string name="pluss_plan_annual">Årlig</string>
+    <string name="pluss_plan_lifetime">Livstid</string>
+    <string name="pluss_price_monthly">%s per måned</string>
+    <string name="pluss_price_annual">%s per år</string>
+    <string name="pluss_price_lifetime">%s, betales én gang</string>
+    <string name="pluss_save_percent">Spar %d %%</string>
+    <string name="pluss_continue">Fortsett</string>
+    <string name="pluss_restore">Gjenopprett kjøp</string>
+    <string name="pluss_close">Lukk</string>
+    <string name="pluss_unavailable">Kjøp er ikke tilgjengelig ennå.</string>
+    <string name="pluss_load_error">Kunne ikke hente priser.</string>
+    <string name="pluss_retry">Prøv igjen</string>
+    <string name="pluss_auto_renew">Abonnementet fornyes automatisk til samme pris ved slutten av hver periode, til du sier det opp. Du kan si opp når som helst i Google Play (Betalinger og abonnementer), senest 24 timer før neste periode. Betalingen belastes Google Play-kontoen din.</string>
+    <string name="pluss_lifetime_note">Engangskjøp uten abonnement. Betalingen belastes Google Play-kontoen din.</string>
+    <string name="pluss_demo_note">Demomodus: eksempelpriser, ingen ekte kjøp.</string>
+    <string name="pluss_purchase_error">Kjøpet ble ikke fullført</string>
+    <string name="pluss_restore_success">Kjørelista Pluss er gjenopprettet.</string>
+    <string name="pluss_restore_none_title">Ingen kjøp funnet</string>
+    <string name="pluss_restore_none">Fant ingen aktive kjøp av Kjørelista Pluss på denne kontoen.</string>
+    <string name="pluss_restore_error">Kunne ikke gjenopprette kjøp</string>
+    <string name="pluss_status">Status</string>
+    <string name="pluss_status_free">Gratis</string>
+    <string name="pluss_status_monthly">Pluss månedlig</string>
+    <string name="pluss_status_annual">Pluss årlig</string>
+    <string name="pluss_status_lifetime">Pluss livstid</string>
+    <string name="pluss_renews">Fornyes %s</string>
+    <string name="pluss_expires">Utløper %s</string>
+    <string name="pluss_free_footer">Eksport til PDF og CSV krever Kjørelista Pluss. Alt annet er gratis.</string>
+    <string name="pluss_active_footer">Takk for at du støtter Kjørelista! Pluss følger kontoen din på alle enheter.</string>
+    <string name="pluss_upgrade">Oppgrader</string>
+    <string name="pluss_manage">Administrer abonnement</string>
+    <string name="pluss_selected">Valgt</string>
 </resources>

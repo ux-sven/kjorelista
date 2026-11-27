@@ -25,6 +25,7 @@ struct AlertInfo: Identifiable {
 struct HomeView: View {
     @Environment(AppSettings.self) private var settings
     @Environment(SessionStore.self) private var session
+    @Environment(PlussStore.self) private var pluss
 
     @State private var current = Calendar.current.date(from: Calendar.current.dateComponents([.year, .month], from: Date())) ?? Date()
     @State private var tripSheet: TripSheet?
@@ -34,6 +35,9 @@ struct HomeView: View {
     @State private var showExportDialog = false
     @State private var exporting = false
     @State private var shareURL: ShareItem?
+    @State private var showPaywall = false
+    /// Eksport som ble forsøkt av en gratisbruker – kjøres når Pluss er kjøpt
+    @State private var pendingExport: ReportFormat?
 
     private var year: Int { Calendar.current.component(.year, from: current) }
     /// 0–11, som i JavaScript
@@ -115,6 +119,9 @@ struct HomeView: View {
             SettingsView()
                 .preferredColorScheme(settings.theme.colorScheme)
         }
+        .sheet(isPresented: $showPaywall, onDismiss: resumeExport) {
+            PaywallView()
+        }
         .sheet(item: $shareURL) { item in
             ActivityView(items: [item.url])
                 .presentationDetents([.medium, .large])
@@ -125,8 +132,8 @@ struct HomeView: View {
             isPresented: $showExportDialog,
             titleVisibility: .visible
         ) {
-            Button(s.pdf) { runExport(.pdf) }
-            Button(t.export.csv) { runExport(.csv) }
+            Button(s.pdf) { requestExport(.pdf) }
+            Button(t.export.csv) { requestExport(.csv) }
             Button(t.trips.cancel, role: .cancel) {}
         }
         .alert(
@@ -272,6 +279,21 @@ struct HomeView: View {
         }
         Haptic.light.play()
         showExportDialog = true
+    }
+
+    /// Eksport krever Kjørelista Pluss: gratisbrukere får paywallen, og eksporten fortsetter etter kjøp.
+    private func requestExport(_ format: ReportFormat) {
+        if pluss.isPluss {
+            runExport(format)
+        } else {
+            pendingExport = format
+            showPaywall = true
+        }
+    }
+
+    private func resumeExport() {
+        defer { pendingExport = nil }
+        if pluss.isPluss, let format = pendingExport { runExport(format) }
     }
 
     private func runExport(_ format: ReportFormat) {

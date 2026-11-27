@@ -20,6 +20,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.outlined.Shield
+import androidx.compose.material.icons.outlined.WorkspacePremium
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -34,6 +35,7 @@ import androidx.compose.material3.Switch
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -42,6 +44,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -56,7 +59,11 @@ import no.svenway.kjorelista.BuildConfig
 import no.svenway.kjorelista.R
 import no.svenway.kjorelista.data.AppStore
 import no.svenway.kjorelista.data.AuthState
+import no.svenway.kjorelista.data.Format
 import no.svenway.kjorelista.data.Language
+import no.svenway.kjorelista.data.PlussConfig
+import no.svenway.kjorelista.data.PlussException
+import no.svenway.kjorelista.data.PlussPlan
 import no.svenway.kjorelista.data.Preferences
 import no.svenway.kjorelista.data.ThemePreference
 import no.svenway.kjorelista.ui.Haptic
@@ -69,6 +76,7 @@ import no.svenway.kjorelista.ui.components.Section
 import no.svenway.kjorelista.ui.components.clickableRow
 import no.svenway.kjorelista.ui.currentLanguage
 import no.svenway.kjorelista.ui.rememberHaptics
+import no.svenway.kjorelista.ui.theme.Brand
 import no.svenway.kjorelista.ui.theme.LocalAppColors
 
 /** Innstillinger som gruppert liste (port av src/app/settings.tsx). */
@@ -83,17 +91,28 @@ fun SettingsScreen(store: AppStore, preferences: Preferences, onBack: () -> Unit
     val theme by preferences.theme.collectAsStateWithLifecycle()
     val routeSuggestions by preferences.routeSuggestions.collectAsStateWithLifecycle()
     val autofillKilometers by preferences.autofillKilometers.collectAsStateWithLifecycle()
+    val pluss by store.pluss.status.collectAsStateWithLifecycle()
     val language = currentLanguage()
+    val uriHandler = LocalUriHandler.current
 
     var confirmSignOut by remember { mutableStateOf(false) }
     var confirmDeleteAccount by remember { mutableStateOf(false) }
     var deleting by remember { mutableStateOf(false) }
     var message by remember { mutableStateOf<DialogMessage?>(null) }
+    var showPaywall by remember { mutableStateOf(false) }
+    var restoring by remember { mutableStateOf(false) }
 
     val email = (auth as? AuthState.SignedIn)?.user?.email ?: ""
     val name = profile?.let { "${it.firstName} ${it.lastName}".trim() } ?: ""
     val initials = profile?.let { "${it.firstName.take(1)}${it.lastName.take(1)}".uppercase() } ?: ""
     val deleteErrorTitle = stringResource(R.string.delete_account_error)
+    val restoreSuccess = stringResource(R.string.pluss_restore_success)
+    val restoreNoneTitle = stringResource(R.string.pluss_restore_none_title)
+    val restoreNone = stringResource(R.string.pluss_restore_none)
+    val restoreErrorTitle = stringResource(R.string.pluss_restore_error)
+    val plussTitle = stringResource(R.string.pluss_title)
+
+    LaunchedEffect(store) { store.pluss.refreshStatus() }
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
@@ -143,6 +162,81 @@ fun SettingsScreen(store: AppStore, preferences: Preferences, onBack: () -> Unit
                                 Text(stringResource(R.string.demo_mode), style = MaterialTheme.typography.labelSmall, color = colors.warning)
                             }
                         }
+                    }
+                }
+
+                // Kjørelista Pluss: status, Oppgrader / Administrer abonnement og Gjenopprett kjøp
+                Section(
+                    title = plussTitle,
+                    footer = stringResource(if (pluss.isPluss) R.string.pluss_active_footer else R.string.pluss_free_footer),
+                ) {
+                    val statusLabel = stringResource(
+                        when (pluss.plan) {
+                            null -> R.string.pluss_status_free
+                            PlussPlan.MONTHLY -> R.string.pluss_status_monthly
+                            PlussPlan.ANNUAL -> R.string.pluss_status_annual
+                            PlussPlan.LIFETIME -> R.string.pluss_status_lifetime
+                        },
+                    )
+                    val dateLabel = pluss.renewsOrExpires?.let { date ->
+                        stringResource(
+                            if (pluss.willRenew) R.string.pluss_renews else R.string.pluss_expires,
+                            Format.dayMonthYear(date, language),
+                        )
+                    }
+                    ListItem(
+                        overlineContent = { Text(stringResource(R.string.pluss_status)) },
+                        headlineContent = { Text(statusLabel, fontWeight = FontWeight.SemiBold) },
+                        supportingContent = dateLabel?.let { { Text(it) } },
+                        leadingContent = {
+                            Icon(
+                                Icons.Outlined.WorkspacePremium,
+                                contentDescription = null,
+                                tint = if (pluss.isPluss) Brand.gold else colors.mutedForeground,
+                            )
+                        },
+                        colors = ListItemDefaults.colors(containerColor = Color.Transparent),
+                    )
+                    if (!pluss.isPluss) {
+                        RowDivider()
+                        ButtonRow(stringResource(R.string.pluss_upgrade), onClick = {
+                            haptics(Haptic.LIGHT)
+                            showPaywall = true
+                        })
+                    } else if (pluss.plan != PlussPlan.LIFETIME) {
+                        RowDivider()
+                        ButtonRow(stringResource(R.string.pluss_manage), onClick = {
+                            runCatching { uriHandler.openUri(PlussConfig.MANAGE_SUBSCRIPTIONS_URL) }
+                        })
+                    }
+                    RowDivider()
+                    if (restoring) {
+                        Box(Modifier.fillMaxWidth().heightIn(min = 56.dp), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+                        }
+                    } else {
+                        ButtonRow(
+                            stringResource(R.string.pluss_restore),
+                            enabled = store.pluss.isConfigured || store.pluss.isDemo,
+                            onClick = {
+                                restoring = true
+                                scope.launch {
+                                    try {
+                                        message = if (store.pluss.restore()) {
+                                            haptics(Haptic.SUCCESS)
+                                            DialogMessage(plussTitle, restoreSuccess)
+                                        } else {
+                                            DialogMessage(restoreNoneTitle, restoreNone)
+                                        }
+                                    } catch (e: PlussException) {
+                                        haptics(Haptic.ERROR)
+                                        message = DialogMessage(restoreErrorTitle, e.message)
+                                    } finally {
+                                        restoring = false
+                                    }
+                                }
+                            },
+                        )
                     }
                 }
 
@@ -262,6 +356,14 @@ fun SettingsScreen(store: AppStore, preferences: Preferences, onBack: () -> Unit
                     }
                 }
             },
+        )
+    }
+
+    if (showPaywall) {
+        PlussPaywall(
+            pluss = store.pluss,
+            onDismiss = { showPaywall = false },
+            onUnlocked = { showPaywall = false },
         )
     }
 

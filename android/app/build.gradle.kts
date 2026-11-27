@@ -71,4 +71,7 @@ dependencies {
     implementation(libs.supabase.functions)
     implementation(libs.ktor.client.okhttp)
     implementation(libs.kotlinx.serialization.json)
+
+    // Kjørelista Pluss (kjøp i appen). Bare kjerne-SDK-en, ikke purchases-ui – paywallen er egen.
+    implementation(libs.revenuecat.purchases)
 }

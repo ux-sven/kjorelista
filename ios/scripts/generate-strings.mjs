@@ -15,7 +15,8 @@ import { fileURLToPath } from 'node:url'
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
 const catalogPath = path.join(root, 'Kjorelista/Localization/Localizable.xcstrings')
 const catalog = JSON.parse(fs.readFileSync(catalogPath, 'utf8'))
-const keys = Object.keys(catalog.strings)
+// Bare nøkler på formen seksjon.navn – Xcode legger selv inn uttrukne tekster som «%@ km» i katalogen
+const keys = Object.keys(catalog.strings).filter((key) => /^[a-z]+\.[A-Za-z0-9]+$/.test(key))
 
 // Advar om tekster som mangler en av oversettelsene
 for (const key of keys) {

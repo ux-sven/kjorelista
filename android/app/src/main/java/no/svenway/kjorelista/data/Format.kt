@@ -53,6 +53,10 @@ object Format {
         return "${weekday.capitalized()} ${d.format(DateTimeFormatter.ofPattern(pattern, language.locale))}"
     }
 
+    /** «14. oktober 2026» / «14 October 2026» (uten ukedag, f.eks. fornyelsesdato for Pluss) */
+    fun dayMonthYear(date: LocalDate, language: Language): String =
+        date.format(DateTimeFormatter.ofPattern(if (language == Language.NB) "d. MMMM yyyy" else "d MMMM yyyy", language.locale))
+
     fun number(n: Double, language: Language, maxDecimals: Int = 1): String =
         NumberFormat.getNumberInstance(language.locale).apply {
             maximumFractionDigits = maxDecimals

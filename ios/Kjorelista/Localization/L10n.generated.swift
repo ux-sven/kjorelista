@@ -36,8 +36,8 @@ struct Translations {
         var noAccountYet: String { lookup("auth.noAccountYet") }
         var password: String { lookup("auth.password") }
         var passwordRequired: String { lookup("auth.passwordRequired") }
-        var passwordTooShort: String { lookup("auth.passwordTooShort") }
         var passwordsDoNotMatch: String { lookup("auth.passwordsDoNotMatch") }
+        var passwordTooShort: String { lookup("auth.passwordTooShort") }
         var resetEmailSent: String { lookup("auth.resetEmailSent") }
         var resetPassword: String { lookup("auth.resetPassword") }
         var sendResetEmail: String { lookup("auth.sendResetEmail") }
@@ -153,9 +153,9 @@ struct Translations {
         var noTripsThisMonth: String { lookup("summary.noTripsThisMonth") }
         var printReport: String { lookup("summary.printReport") }
         var title: String { lookup("summary.title") }
-        var totalDriveTime: String { lookup("summary.totalDriveTime") }
         var totalDriven: String { lookup("summary.totalDriven") }
         var totalDrivenInYear: String { lookup("summary.totalDrivenInYear") }
+        var totalDriveTime: String { lookup("summary.totalDriveTime") }
         var totalExpenses: String { lookup("summary.totalExpenses") }
         var totalInYear: String { lookup("summary.totalInYear") }
         var totalKilometers: String { lookup("summary.totalKilometers") }
@@ -223,13 +223,13 @@ struct Translations {
         var travelTime: String { lookup("trips.travelTime") }
         var trip: String { lookup("trips.trip") }
         var tripCount: String { lookup("trips.tripCount") }
-        var tripDeleteError: String { lookup("trips.tripDeleteError") }
         var tripDeleted: String { lookup("trips.tripDeleted") }
-        var tripSaveError: String { lookup("trips.tripSaveError") }
+        var tripDeleteError: String { lookup("trips.tripDeleteError") }
         var tripSaved: String { lookup("trips.tripSaved") }
-        var tripUpdateError: String { lookup("trips.tripUpdateError") }
-        var tripUpdated: String { lookup("trips.tripUpdated") }
+        var tripSaveError: String { lookup("trips.tripSaveError") }
         var tripsPlural: String { lookup("trips.tripsPlural") }
+        var tripUpdated: String { lookup("trips.tripUpdated") }
+        var tripUpdateError: String { lookup("trips.tripUpdateError") }
         var update: String { lookup("trips.update") }
         var updateTrip: String { lookup("trips.updateTrip") }
         var updating: String { lookup("trips.updating") }
@@ -268,6 +268,43 @@ struct AppStrings {
     var over1000km: String { lookup("app.over1000km") }
     var pdf: String { lookup("app.pdf") }
     var perTrip: String { lookup("app.perTrip") }
+    var plussActiveFooter: String { lookup("app.plussActiveFooter") }
+    var plussAnnual: String { lookup("app.plussAnnual") }
+    var plussAutoRenew: String { lookup("app.plussAutoRenew") }
+    var plussBenefitCsv: String { lookup("app.plussBenefitCsv") }
+    var plussBenefitCsvDetail: String { lookup("app.plussBenefitCsvDetail") }
+    var plussBenefitPdf: String { lookup("app.plussBenefitPdf") }
+    var plussBenefitPdfDetail: String { lookup("app.plussBenefitPdfDetail") }
+    var plussBenefitSupport: String { lookup("app.plussBenefitSupport") }
+    var plussBenefitSupportDetail: String { lookup("app.plussBenefitSupportDetail") }
+    var plussContinue: String { lookup("app.plussContinue") }
+    var plussDemoDeactivate: String { lookup("app.plussDemoDeactivate") }
+    var plussDemoNote: String { lookup("app.plussDemoNote") }
+    var plussExpires: String { lookup("app.plussExpires") }
+    var plussFreeFooter: String { lookup("app.plussFreeFooter") }
+    var plussLifetime: String { lookup("app.plussLifetime") }
+    var plussManage: String { lookup("app.plussManage") }
+    var plussMonthly: String { lookup("app.plussMonthly") }
+    var plussOneTime: String { lookup("app.plussOneTime") }
+    var plussPerMonth: String { lookup("app.plussPerMonth") }
+    var plussPerYear: String { lookup("app.plussPerYear") }
+    var plussPurchaseError: String { lookup("app.plussPurchaseError") }
+    var plussRenews: String { lookup("app.plussRenews") }
+    var plussRestore: String { lookup("app.plussRestore") }
+    var plussRestored: String { lookup("app.plussRestored") }
+    var plussRestoreNone: String { lookup("app.plussRestoreNone") }
+    var plussSave: String { lookup("app.plussSave") }
+    var plussStatus: String { lookup("app.plussStatus") }
+    var plussStatusAnnual: String { lookup("app.plussStatusAnnual") }
+    var plussStatusFree: String { lookup("app.plussStatusFree") }
+    var plussStatusLifetime: String { lookup("app.plussStatusLifetime") }
+    var plussStatusMonthly: String { lookup("app.plussStatusMonthly") }
+    var plussSubtitle: String { lookup("app.plussSubtitle") }
+    var plussTerms: String { lookup("app.plussTerms") }
+    var plussTitle: String { lookup("app.plussTitle") }
+    var plussUnavailable: String { lookup("app.plussUnavailable") }
+    var plussUnavailableDetail: String { lookup("app.plussUnavailableDetail") }
+    var plussUpgrade: String { lookup("app.plussUpgrade") }
     var routeHint: String { lookup("app.routeHint") }
     var routeSuggestions: String { lookup("app.routeSuggestions") }
     var routeSuggestionsFooter: String { lookup("app.routeSuggestionsFooter") }

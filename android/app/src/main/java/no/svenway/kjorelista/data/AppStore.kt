@@ -11,8 +11,11 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-/** Port av SessionProvider (src/lib/session.tsx): innlogget bruker, profil og turer. */
-class AppStore(val backend: Backend, private val scope: CoroutineScope) {
+/**
+ * Port av SessionProvider (src/lib/session.tsx): innlogget bruker, profil og turer.
+ * [pluss] følger innlogget bruker (RevenueCat logIn/logOut).
+ */
+class AppStore(val backend: Backend, val pluss: PlussStore, private val scope: CoroutineScope) {
     val authState: StateFlow<AuthState> = backend.authState
 
     private val _profile = MutableStateFlow<UserProfile?>(null)
@@ -38,6 +41,7 @@ class AppStore(val backend: Backend, private val scope: CoroutineScope) {
     init {
         scope.launch {
             authState.map { (it as? AuthState.SignedIn)?.user?.id }.distinctUntilChanged().collect { id ->
+                pluss.onUserChanged(id)
                 if (id == null) {
                     _profile.value = null
                     _trips.value = emptyList()

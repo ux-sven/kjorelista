@@ -105,3 +105,30 @@ Bil sett ovenfra i gull på lilla gradient, i stil med logoen. Kildefiler i `ass
 - Appen er startet i simulator/emulator **i demomodus**, og hver skjerm og hovedflyt er sjekket med skjermbilder:
   hovedskjerm, sveip mellom måneder, ny tur med forslag, rediger, dupliser, slett, innstillinger, mørk modus, engelsk, eksport-dialog.
 - `README.md` i prosjektmappen forklarer bygging, kjøring, demomodus og prosjektstruktur (på norsk).
+
+## Kjørelista Pluss (kjøp i appen)
+
+Appen er gratis. **Eksport (PDF og CSV) krever Pluss.** Registrering, oversikt, forslag og alt annet er gratis.
+
+- **Løsning:** [RevenueCat](https://www.revenuecat.com) med plattformenes SDK-er (`purchases-ios` via SPM,
+  `purchases-android` via Maven). Ingen RevenueCat-paywall-UI – egen paywall i appens stil.
+- **Identitet:** Etter innlogging kalles `Purchases.logIn(<Supabase user id>)`, ved utlogging `logOut()`.
+  Da følger Pluss kontoen på tvers av iPhone og Android.
+- **Entitlement:** `pluss`. **Offering:** `default` med pakkene `$rc_monthly`, `$rc_annual` og `$rc_lifetime`.
+  Produkt-ID-er (opprettes i App Store Connect / Play Console og kobles i RevenueCat):
+  `kjorelista_pluss_monthly`, `kjorelista_pluss_annual` (auto-fornybare, samme abonnementsgruppe «Kjørelista Pluss»)
+  og `kjorelista_pluss_lifetime` (ikke-forbruksvare / engangskjøp).
+- **API-nøkler:** offentlige SDK-nøkler per plattform (`appl_…`, `goog_…`) i konfigurasjonen. Mangler nøkkelen,
+  skal appen fungere, men paywallen viser «Kjøp er ikke tilgjengelig ennå».
+- **Priser** hentes alltid fra butikken (`localizedPriceString` / `formattedPrice`), aldri hardkodet.
+- **Paywall** (vises når en gratisbruker trykker eksport, og fra Innstillinger):
+  ordmerke/ikon, tittel «Kjørelista Pluss», fordeler (PDF-rapport til arbeidsgiver, CSV for Excel, støtt videre utvikling),
+  tre valg med pris og periode (årlig forhåndsvalgt, med «spar X %» beregnet fra månedspris), knapp «Fortsett»,
+  «Gjenopprett kjøp», og lenker til vilkår (Apples standard-EULA på iOS) og personvern. Abonnement fornyes
+  automatisk-tekst som Apple krever. Etter vellykket kjøp lukkes paywallen og eksporten som ble forsøkt starter.
+- **Innstillinger:** ny seksjon «Kjørelista Pluss» øverst under Konto: status (Gratis / Pluss månedlig / årlig / livstid,
+  med fornyelsesdato), «Oppgrader» (åpner paywall) eller «Administrer abonnement» (iOS: `showManageSubscriptions`,
+  Android: Play-abonnementer), og «Gjenopprett kjøp».
+- **Demomodus:** ingen RevenueCat. Paywallen viser eksempelpriser (29 kr/mnd, 199 kr/år, 399 kr livstid), og «kjøp»
+  slår på Pluss i minnet, slik at hele flyten kan testes og tas skjermbilder av.
+- **Feil:** avbrutt kjøp er ikke en feil (ingen melding). Andre feil vises med melding.

@@ -91,11 +91,14 @@ fun HomeScreen(
     val trips by store.trips.collectAsStateWithLifecycle()
     val profile by store.profile.collectAsStateWithLifecycle()
     val loaded by store.loaded.collectAsStateWithLifecycle()
+    val pluss by store.pluss.status.collectAsStateWithLifecycle()
 
     var current by rememberSaveable { mutableStateOf(YearMonth.now()) }
     var refreshing by remember { mutableStateOf(false) }
     var exporting by remember { mutableStateOf(false) }
     var showExport by remember { mutableStateOf(false) }
+    // Eksport som venter på kjøp av Kjørelista Pluss (vises paywall)
+    var pendingExport by rememberSaveable { mutableStateOf<ExportFormat?>(null) }
     var pendingDelete by remember { mutableStateOf<Trip?>(null) }
     var message by remember { mutableStateOf<DialogMessage?>(null) }
 
@@ -133,6 +136,12 @@ fun HomeScreen(
                 exporting = false
             }
         }
+    }
+
+    /** Eksport krever Pluss: gratisbrukere får paywallen, og eksporten kjøres etter vellykket kjøp. */
+    fun requestExport(format: ExportFormat) {
+        showExport = false
+        if (pluss.isPluss) runExport(format) else pendingExport = format
     }
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -315,8 +324,7 @@ fun HomeScreen(
                     leadingContent = { Icon(Icons.Outlined.PictureAsPdf, contentDescription = null, tint = colors.primary) },
                     colors = itemColors,
                     modifier = Modifier.clickableRow {
-                        showExport = false
-                        runExport(ExportFormat.PDF)
+                        requestExport(ExportFormat.PDF)
                     },
                 )
                 ListItem(
@@ -325,12 +333,22 @@ fun HomeScreen(
                     leadingContent = { Icon(Icons.Outlined.Description, contentDescription = null, tint = colors.primary) },
                     colors = itemColors,
                     modifier = Modifier.clickableRow {
-                        showExport = false
-                        runExport(ExportFormat.CSV)
+                        requestExport(ExportFormat.CSV)
                     },
                 )
             }
         }
+    }
+
+    pendingExport?.let { format ->
+        PlussPaywall(
+            pluss = store.pluss,
+            onDismiss = { pendingExport = null },
+            onUnlocked = {
+                pendingExport = null
+                runExport(format)
+            },
+        )
     }
 
     pendingDelete?.let { trip ->

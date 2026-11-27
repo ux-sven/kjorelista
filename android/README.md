@@ -14,6 +14,7 @@ Den bruker samme Supabase-backend som webløsningen.
 | Kotlin | 2.4.21 (Compose- og serialization-plugin) |
 | Compose BOM | 2026.09.00 (Material 3) |
 | supabase-kt | 3.9.0 (postgrest-kt, auth-kt, functions-kt) med Ktor 3.6.1 (OkHttp) |
+| RevenueCat | `com.revenuecat.purchases:purchases` 11.5.0 (bare kjerne-SDK-en, ikke purchases-ui) |
 | Java | JDK-en som følger med Android Studio (JBR 25) |
 
 Alle versjoner står i `gradle/libs.versions.toml`.
@@ -68,11 +69,31 @@ adb exec-out screencap -p > skjerm.png
 - **Ny / rediger / dupliser tur**: fullskjermdialog med Lagre, gruppert skjema (Tur, Reisetid, Passasjerer,
   Utgifter, Kommentar), `DatePickerDialog`, 24-timers `TimePicker` for varighet, validering som webskjemaet,
   komma som desimaltegn, forslag til strekning fra tidligere turer (fyller km/varighet bare hvis tomme).
-- **Innstillinger**: konto med initialer, språk (Norsk/English), utseende (følg systemet/lys/mørk),
+- **Innstillinger**: konto med initialer, Kjørelista Pluss, språk (Norsk/English), utseende (følg systemet/lys/mørk),
   personvernerklæring, logg ut og slett konto (begge med bekreftelse), versjon.
-- **Eksport**: `ModalBottomSheet` med PDF eller CSV. PDF lages fra samme HTML-mal som webløsningen
+- **Eksport** (krever Kjørelista Pluss): `ModalBottomSheet` med PDF eller CSV. PDF lages fra samme HTML-mal som webløsningen
   (WebView utenfor skjermen → `PdfDocument`, A4), CSV med BOM og samme kolonner. Filene deles via systemets
   delingsark som `kjorerapport-<måned>-<år>.pdf/.csv`.
+
+## Kjørelista Pluss (kjøp i appen)
+
+Eksport (PDF og CSV) krever Kjørelista Pluss; alt annet er gratis. Oppførselen er beskrevet i
+«Kjørelista Pluss» i [`../docs/spesifikasjon.md`](../docs/spesifikasjon.md).
+
+- **RevenueCat-nøkkel:** den offentlige Android-SDK-nøkkelen (`goog_…`) settes i `PlussConfig.API_KEY` i
+  `app/src/main/java/no/svenway/kjorelista/data/PlussStore.kt`. Tom streng = ikke konfigurert: appen virker,
+  men paywallen viser «Kjøp er ikke tilgjengelig ennå».
+- Entitlement `pluss`, offering `default` med pakkene `$rc_monthly`, `$rc_annual` og `$rc_lifetime`
+  (produktene `kjorelista_pluss_monthly`, `kjorelista_pluss_annual`, `kjorelista_pluss_lifetime` i Play Console).
+  Priser hentes alltid fra butikken.
+- `PlussStore` kaller `logIn(<Supabase user id>)` når en bruker logger inn og `logOut()` ved utlogging, slik at
+  Pluss følger kontoen på tvers av iPhone og Android.
+- **Paywall** (`ui/screens/PaywallScreen.kt`): vises når en gratisbruker velger PDF/CSV, og fra «Oppgrader» i
+  Innstillinger. Etter vellykket kjøp eller gjenoppretting lukkes den, og eksporten som ble valgt starter.
+- **Innstillinger:** seksjonen «Kjørelista Pluss» viser status og fornyelsesdato, «Oppgrader» eller
+  «Administrer abonnement» (Play-abonnementer) og «Gjenopprett kjøp».
+- **Demomodus:** RevenueCat konfigureres aldri. Paywallen viser eksempelpriser (29 kr/mnd, 199 kr/år, 399 kr livstid),
+  og «kjøp» slår på Pluss i minnet til appen startes på nytt.
 
 ## Prosjektstruktur
 
@@ -91,6 +112,7 @@ app/src/main/
 │   │   ├── SecureSessionManager.kt  # Sesjon kryptert med AES-GCM-nøkkel i Android Keystore
 │   │   ├── DemoBackend.kt           # Demodata i minnet
 │   │   ├── AppStore.kt              # Port av session.tsx (profil, turer, lasting, feil)
+│   │   ├── PlussStore.kt            # Kjørelista Pluss: RevenueCat, status, kjøp, demopriser (PlussConfig)
 │   │   ├── Preferences.kt           # Tema og språk (AppCompatDelegate.setApplicationLocales)
 │   │   └── Report.kt                # HTML-mal, CSV, PDF-rendering og deling
 │   └── ui/
@@ -98,7 +120,7 @@ app/src/main/
 │       ├── Haptics.kt, Locals.kt
 │       ├── theme/Theme.kt           # Farger fra theme.tsx (lys/mørk)
 │       ├── components/              # Section, MonthSwiper, MonthlySummary, TripRow, dialoger
-│       └── screens/                 # Login, Home, Trip, Settings, Privacy
+│       └── screens/                 # Login, Home, Trip, Settings, Privacy, Paywall (Pluss)
 └── res/
     ├── values/strings.xml           # Norsk (standard)
     ├── values-en/strings.xml        # Engelsk

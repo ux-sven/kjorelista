@@ -164,4 +164,44 @@
     <string name="settings_route_suggestions_footer">Shows routes you have driven before while you type.</string>
     <string name="settings_autofill_km">Fill in kilometres automatically</string>
     <string name="settings_autofill_km_footer">When you pick a suggestion, kilometres are filled in from your last trip on that route.</string>
+
+    <!-- Kjørelista Pluss -->
+    <string name="pluss_title">Kjørelista Pluss</string>
+    <string name="pluss_subtitle">Export your drive log, ready to send.</string>
+    <string name="pluss_benefit_pdf">PDF report for your employer</string>
+    <string name="pluss_benefit_csv">CSV file for Excel and other spreadsheets</string>
+    <string name="pluss_benefit_support">Support further development of the app</string>
+    <string name="pluss_plan_monthly">Monthly</string>
+    <string name="pluss_plan_annual">Yearly</string>
+    <string name="pluss_plan_lifetime">Lifetime</string>
+    <string name="pluss_price_monthly">%s per month</string>
+    <string name="pluss_price_annual">%s per year</string>
+    <string name="pluss_price_lifetime">%s, one-time payment</string>
+    <string name="pluss_save_percent">Save %d%%</string>
+    <string name="pluss_continue">Continue</string>
+    <string name="pluss_restore">Restore purchases</string>
+    <string name="pluss_close">Close</string>
+    <string name="pluss_unavailable">Purchases are not available yet.</string>
+    <string name="pluss_load_error">Could not load prices.</string>
+    <string name="pluss_retry">Try again</string>
+    <string name="pluss_auto_renew">The subscription renews automatically at the same price at the end of each period until you cancel. You can cancel at any time in Google Play (Payments &amp; subscriptions), at least 24 hours before the next period. Payment is charged to your Google Play account.</string>
+    <string name="pluss_lifetime_note">One-time purchase, no subscription. Payment is charged to your Google Play account.</string>
+    <string name="pluss_demo_note">Demo mode: sample prices, no real purchases.</string>
+    <string name="pluss_purchase_error">The purchase was not completed</string>
+    <string name="pluss_restore_success">Kjørelista Pluss has been restored.</string>
+    <string name="pluss_restore_none_title">No purchases found</string>
+    <string name="pluss_restore_none">No active Kjørelista Pluss purchases were found for this account.</string>
+    <string name="pluss_restore_error">Could not restore purchases</string>
+    <string name="pluss_status">Status</string>
+    <string name="pluss_status_free">Free</string>
+    <string name="pluss_status_monthly">Pluss monthly</string>
+    <string name="pluss_status_annual">Pluss yearly</string>
+    <string name="pluss_status_lifetime">Pluss lifetime</string>
+    <string name="pluss_renews">Renews %s</string>
+    <string name="pluss_expires">Expires %s</string>
+    <string name="pluss_free_footer">Exporting to PDF and CSV requires Kjørelista Pluss. Everything else is free.</string>
+    <string name="pluss_active_footer">Thank you for supporting the app! Pluss follows your account on all devices.</string>
+    <string name="pluss_upgrade">Upgrade</string>
+    <string name="pluss_manage">Manage subscription</string>
+    <string name="pluss_selected">Selected</string>
 </resources>
